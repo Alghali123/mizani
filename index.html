@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ميزاني | Mizani — حاسبة ومخطط الميزانية الشخصية</title>
+  <meta name="description" content="تطبيق ويب تفاعلي لحساب الميزانيات، تتبع الدخل والمصاريف، توزيع الراتب، ومتابعة أهداف الادخار بالعربية والإنجليزية." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23D94826'/%3E%3Cpath d='M16 7v18M9 12h14M6 19c1.2 2 2.8 2 4 0l-2-7-2 7Zm16 0c1.2 2 2.8 2 4 0l-2-7-2 7ZM12 25h8' stroke='%23FFF9F2' stroke-width='2.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v18" />
+            <path d="M5 8h14" />
+            <path d="M3 14c1.2 2 2.8 2 4 0l-2-6-2 6Z" />
+            <path d="M17 14c1.2 2 2.8 2 4 0l-2-6-2 6Z" />
+            <path d="M8 21h8" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title" id="brandTitle">ميزاني</div>
+          <div class="brand-subtitle" id="brandSubtitle">تخطيط ذكي لفلوسك</div>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="month-switcher" role="group" aria-label="اختيار الشهر">
+          <button type="button" id="prevMonthBtn" class="icon-btn" aria-label="الشهر السابق">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <span id="currentMonthLabel" class="month-label">ديسمبر 2026</span>
+          <button type="button" id="nextMonthBtn" class="icon-btn" aria-label="الشهر التالي">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+
+        <label class="sr-only" for="currencySelect" id="currencyLabelSr">العملة</label>
+        <select id="currencySelect" class="control-select" aria-label="العملة">
+          <option value="SAR">SAR · ر.س</option>
+          <option value="AED">AED · د.إ</option>
+          <option value="KWD">KWD · د.ك</option>
+          <option value="QAR">QAR · ر.ق</option>
+          <option value="EGP">EGP · ج.م</option>
+          <option value="USD">USD · $</option>
+          <option value="EUR">EUR · €</option>
+        </select>
+
+        <button type="button" id="langToggleBtn" class="lang-btn" aria-label="Switch language">
+          <span class="lang-badge">EN</span>
+        </button>
+
+        <button type="button" id="openAddModalBtn" class="btn-primary">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          <span id="addBtnText">إضافة عملية</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Primary Hero Summary -->
+    <section class="hero-grid" aria-label="الملخص المالي">
+      <article class="hero-balance-card">
+        <div class="hero-card-top">
+          <span class="hero-eyebrow" id="heroBalanceLabel">الصافي المتبقي هذا الشهر</span>
+          <span class="hero-health-chip" id="heroHealthChip">ضمن الميزانية</span>
+        </div>
+        <div class="hero-amount tabular" id="netBalanceValue">0 ر.س</div>
+        <div class="hero-progress-wrap">
+          <div class="hero-progress-meta">
+            <span id="budgetUsedText">تم صرف 0% من الميزانية</span>
+            <span class="tabular" id="budgetTotalCapText">0 ر.س</span>
+          </div>
+          <div class="hero-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="heroProgressBar">
+            <div class="hero-progress-fill" id="heroProgressFill"></div>
+          </div>
+        </div>
+      </article>
+
+      <div class="kpi-stack">
+        <article class="kpi-card kpi-income">
+          <div class="kpi-head">
+            <span class="kpi-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+            </span>
+            <span class="kpi-label" id="incomeLabel">إجمالي الدخل</span>
+          </div>
+          <div class="kpi-value tabular" id="totalIncomeValue">0 ر.س</div>
+          <div class="kpi-foot" id="incomeCountText">0 عمليات</div>
+        </article>
+
+        <article class="kpi-card kpi-expense">
+          <div class="kpi-head">
+            <span class="kpi-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+            </span>
+            <span class="kpi-label" id="expenseLabel">إجمالي المصاريف</span>
+          </div>
+          <div class="kpi-value tabular" id="totalExpenseValue">0 ر.س</div>
+          <div class="kpi-foot" id="expenseCountText">0 عمليات</div>
+        </article>
+
+        <article class="kpi-card kpi-savings">
+          <div class="kpi-head">
+            <span class="kpi-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+            </span>
+            <span class="kpi-label" id="savingsRateLabel">معدل الادخار</span>
+          </div>
+          <div class="kpi-value tabular" id="savingsRateValue">0%</div>
+          <div class="kpi-foot" id="savingsTargetText">الهدف المقترح: 20%</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs-bar" aria-label="أقسام التطبيق">
+      <div class="tabs-strip" role="tablist">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="overview" id="tabOverview">نظرة عامة</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="transactions" id="tabTransactions">العمليات</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="budgets" id="tabBudgets">الميزانيات</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="goals" id="tabGoals">أهداف الادخار</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="calculator" id="tabCalculator">حاسبة التوزيع</button>
+      </div>
+      <div class="tabs-actions">
+        <button type="button" id="exportCsvBtn" class="ghost-btn">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span id="exportCsvText">تصدير CSV</span>
+        </button>
+        <button type="button" id="resetDataBtn" class="ghost-btn ghost-danger" title="إعادة ضبط">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          <span id="resetDataText">بيانات تجريبية</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Main Content Views -->
+    <main>
+      <!-- VIEW 1: Overview -->
+      <section id="view-overview" class="tab-panel active">
+        <div class="overview-grid">
+          <article class="panel-card">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title" id="chartTitle">توزيع المصاريف حسب الفئة</h2>
+                <p class="panel-desc" id="chartSubtitle">اضغط على أي فئة لتصفية العمليات</p>
+              </div>
+              <span class="subtle-count tabular" id="chartTotalTag">0 ر.س</span>
+            </div>
+            <div class="donut-layout">
+              <div class="donut-stage" id="donutStage">
+                <svg id="donutSvg" viewBox="0 0 220 220" class="donut-svg" role="img" aria-label="مخطط توزيع المصاريف"></svg>
+                <div class="donut-center">
+                  <span class="donut-center-label" id="donutCenterLabel">المصاريف</span>
+                  <span class="donut-center-val tabular" id="donutCenterValue">0</span>
+                </div>
+              </div>
+              <ul class="donut-legend" id="donutLegend"></ul>
+            </div>
+          </article>
+
+          <article class="panel-card">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title" id="splitTitle">تحليل قاعدة 50 / 30 / 20</h2>
+                <p class="panel-desc" id="splitSubtitle">مقارنة صرفك الفعلي بالنسب المثالية من الدخل</p>
+              </div>
+            </div>
+            <div id="splitBarsContainer" class="split-list"></div>
+            <div class="insight-banner" id="insightBanner"></div>
+          </article>
+        </div>
+
+        <div class="overview-grid secondary-grid">
+          <article class="panel-card">
+            <div class="panel-header">
+              <h2 class="panel-title" id="recentTxTitle">أحدث العمليات</h2>
+              <button type="button" class="text-link-btn" data-go-tab="transactions" id="viewAllTxBtn">عرض الكل</button>
+            </div>
+            <div id="recentTxList" class="tx-list"></div>
+          </article>
+
+          <article class="panel-card">
+            <div class="panel-header">
+              <h2 class="panel-title" id="previewGoalsTitle">أهداف الادخار</h2>
+              <button type="button" class="text-link-btn" data-go-tab="goals" id="viewAllGoalsBtn">إدارة الأهداف</button>
+            </div>
+            <div id="previewGoalsList" class="goals-preview-list"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- VIEW 2: Transactions -->
+      <section id="view-transactions" class="tab-panel">
+        <article class="panel-card">
+          <div class="panel-header wrap-header">
+            <div>
+              <h2 class="panel-title" id="allTxTitle">سجل العمليات</h2>
+              <p class="panel-desc" id="allTxSubtitle">أضف وعدّل وابحث في جميع حركاتك المالية</p>
+            </div>
+            <div class="filters-bar">
+              <input type="search" id="txSearchInput" class="control-input" placeholder="ابحث بالوصف..." />
+              <select id="txTypeFilter" class="control-select" aria-label="نوع العملية">
+                <option value="all">الكل</option>
+                <option value="expense">مصاريف</option>
+                <option value="income">دخل</option>
+              </select>
+              <select id="txCategoryFilter" class="control-select" aria-label="تصفية حسب الفئة">
+                <option value="all">كل الفئات</option>
+              </select>
+            </div>
+          </div>
+          <div id="fullTxList" class="tx-list"></div>
+        </article>
+      </section>
+
+      <!-- VIEW 3: Budgets -->
+      <section id="view-budgets" class="tab-panel">
+        <article class="panel-card">
+          <div class="panel-header wrap-header">
+            <div>
+              <h2 class="panel-title" id="budgetsTitle">سقف الميزانية لكل فئة</h2>
+              <p class="panel-desc" id="budgetsSubtitle">عدّل الحد الشهري لأي فئة وشاهد التقدم مباشرة</p>
+            </div>
+            <div class="budget-summary-pill tabular" id="budgetTotalAllocated"></div>
+          </div>
+          <div id="budgetsGrid" class="budgets-grid"></div>
+        </article>
+      </section>
+
+      <!-- VIEW 4: Savings Goals -->
+      <section id="view-goals" class="tab-panel">
+        <article class="panel-card">
+          <div class="panel-header wrap-header">
+            <div>
+              <h2 class="panel-title" id="goalsTitle">أهداف الادخار</h2>
+              <p class="panel-desc" id="goalsSubtitle">تابع تقدمك وأضف إيداعات لأهدافك المالية</p>
+            </div>
+            <button type="button" id="openGoalModalBtn" class="btn-secondary">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              <span id="newGoalBtnText">هدف جديد</span>
+            </button>
+          </div>
+          <div id="goalsGrid" class="goals-grid"></div>
+        </article>
+      </section>
+
+      <!-- VIEW 5: Salary Allocator Calculator -->
+      <section id="view-calculator" class="tab-panel">
+        <div class="overview-grid">
+          <article class="panel-card">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title" id="calcTitle">حاسبة توزيع الراتب</h2>
+                <p class="panel-desc" id="calcSubtitle">قسّم دخلك الشهري بمرونة وطبّق النتيجة مباشرة كميزانية</p>
+              </div>
+            </div>
+
+            <div class="calc-form">
+              <div class="form-group">
+                <label for="calcSalaryInput" id="calcSalaryLabel">الدخل الشهري الصافي</label>
+                <input type="number" id="calcSalaryInput" class="control-input input-lg tabular" min="0" step="100" value="12000" />
+              </div>
+
+              <div class="preset-row">
+                <button type="button" class="preset-chip active" data-preset="50,30,20" id="presetBalanced">متوازن 50/30/20</button>
+                <button type="button" class="preset-chip" data-preset="50,20,30" id="presetAggressive">ادخار قوي 50/20/30</button>
+                <button type="button" class="preset-chip" data-preset="60,25,15" id="presetEssential">التزامات عالية 60/25/15</button>
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-head">
+                  <span id="sliderNeedsLabel">الاحتياجات الأساسية (سكن، أكل، فواتير)</span>
+                  <strong class="tabular" id="sliderNeedsPct">50%</strong>
+                </div>
+                <input type="range" id="sliderNeeds" min="20" max="80" value="50" class="warm-slider slider-needs" />
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-head">
+                  <span id="sliderWantsLabel">الرغبات والترفيه (تسوق، مطاعم، سفرات)</span>
+                  <strong class="tabular" id="sliderWantsPct">30%</strong>
+                </div>
+                <input type="range" id="sliderWants" min="5" max="60" value="30" class="warm-slider slider-wants" />
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-head">
+                  <span id="sliderSavingsLabel">الادخار والاستثمار</span>
+                  <strong class="tabular" id="sliderSavingsPct">20%</strong>
+                </div>
+                <input type="range" id="sliderSavings" min="0" max="60" value="20" class="warm-slider slider-savings" />
+              </div>
+
+              <button type="button" id="applyAllocationBtn" class="btn-primary btn-full">
+                <span id="applyAllocationText">تطبيق التوزيع على ميزانية الشهر</span>
+              </button>
+            </div>
+          </article>
+
+          <article class="panel-card">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title" id="calcResultTitle">التوزيع المقترح</h2>
+                <p class="panel-desc" id="calcResultSubtitle">يتم التحديث تلقائياً مع تحريك المؤشرات</p>
+              </div>
+            </div>
+            <div class="calc-stack-bar" id="calcStackBar"></div>
+            <div class="calc-results-grid" id="calcResultsGrid"></div>
+            <div class="calc-annual-box" id="calcAnnualBox"></div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Floating Action Button -->
+    <button type="button" id="fabAddBtn" class="fab-add" aria-label="إضافة عملية جديدة">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <span id="footerNote">جميع بياناتك محفوظة محلياً على جهازك فقط.</span>
+    </footer>
+  </div>
+
+  <!-- Add / Edit Transaction Modal -->
+  <div class="modal-backdrop" id="txModal" role="dialog" aria-modal="true" aria-labelledby="txModalTitle" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="txModalTitle">إضافة عملية جديدة</h3>
+        <button type="button" class="icon-btn" id="closeTxModalBtn" aria-label="إغلاق">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="txForm" class="modal-form">
+        <input type="hidden" id="txEditId" />
+        <div class="type-toggle" role="group" aria-label="نوع العملية">
+          <button type="button" class="type-btn active expense" data-tx-type="expense" id="typeExpenseBtn">مصروف</button>
+          <button type="button" class="type-btn income" data-tx-type="income" id="typeIncomeBtn">دخل</button>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="txAmountInput" id="txAmountLabel">المبلغ</label>
+            <input type="number" id="txAmountInput" class="control-input input-lg tabular" step="0.01" min="0.01" required placeholder="0.00" />
+          </div>
+          <div class="form-group">
+            <label for="txDateInput" id="txDateLabel">التاريخ</label>
+            <input type="date" id="txDateInput" class="control-input input-lg" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="txTitleInput" id="txTitleLabel">الوصف</label>
+          <input type="text" id="txTitleInput" class="control-input" required placeholder="مثال: مقاضي البيت، راتب الشهر..." maxlength="60" />
+        </div>
+
+        <div class="form-group">
+          <label for="txCategorySelect" id="txCategoryLabel">الفئة</label>
+          <select id="txCategorySelect" class="control-input"></select>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="ghost-btn" id="cancelTxModalBtn">إلغاء</button>
+          <button type="submit" class="btn-primary" id="saveTxBtn">حفظ العملية</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Goal Modal -->
+  <div class="modal-backdrop" id="goalModal" role="dialog" aria-modal="true" aria-labelledby="goalModalTitle" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="goalModalTitle">إضافة هدف ادخار</h3>
+        <button type="button" class="icon-btn" id="closeGoalModalBtn" aria-label="إغلاق">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="goalForm" class="modal-form">
+        <div class="form-group">
+          <label for="goalNameInput" id="goalNameLabel">اسم الهدف</label>
+          <input type="text" id="goalNameInput" class="control-input" required placeholder="مثال: رحلة اليابان، صندوق الطوارئ..." maxlength="40" />
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="goalTargetInput" id="goalTargetLabel">المبلغ المستهدف</label>
+            <input type="number" id="goalTargetInput" class="control-input tabular" min="1" step="1" required placeholder="15000" />
+          </div>
+          <div class="form-group">
+            <label for="goalSavedInput" id="goalSavedLabel">المبلغ المدخر حالياً</label>
+            <input type="number" id="goalSavedInput" class="control-input tabular" min="0" step="1" value="0" />
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="ghost-btn" id="cancelGoalModalBtn">إلغاء</button>
+          <button type="submit" class="btn-primary" id="saveGoalBtn">إنشاء الهدف</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
